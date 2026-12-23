@@ -1,5 +1,8 @@
 # Validation record
 
+The record below is for the original disc implementation. Rectangle evidence, and
+the commands that reproduce it, are in [RECTANGLES.md](RECTANGLES.md).
+
 Implementation commit: `da5386654217d5295272b2e6e160d212dd6f3161`.
 
 [GitHub CI run](https://github.com/yafi-s/motion-guard/actions/runs/33942443631)

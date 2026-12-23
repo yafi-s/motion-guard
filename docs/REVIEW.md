@@ -8,8 +8,9 @@
    and why the BVH comparison reuses the narrow phase instead.
 4. Construct a scene that makes the BVH almost useless. Measure build cost,
    candidate count, and total query time rather than reporting only a speed ratio.
-5. Extend discs to fixed-orientation rectangles, or add interval merging. Specify
-   boundary semantics and an independent reference before optimizing.
+5. In [RECTANGLES.md](RECTANGLES.md), replace the directional closing speed with
+   total relative speed. Why is the result still correct, and which scenes slow down?
+6. Explain why the footprint oracle can prove a false negative but not its absence.
 
 Be precise about the difference between collision-free predicted geometry and
 vehicle safety. The repository demonstrates the former under documented assumptions.

@@ -7,7 +7,6 @@
 import argparse
 import json
 import platform
-import shlex
 from statistics import median
 import subprocess
 
@@ -16,9 +15,12 @@ def summarize(rows):
     def pick(scene, obstacles, search):
         return [r for r in rows if (r.get('scene'), r.get('obstacles'), r.get('search')) == (scene, obstacles, search)]
 
+    def short(value):
+        return f'{value:,.0f}' if value >= 100 else f'{value:.3g}'
+
     def cell(group, key):
         values = [r[key] for r in group]
-        return f'{median(values):.4g} ({min(values):.4g}–{max(values):.4g})'
+        return f'{short(median(values))} ({short(min(values))}–{short(max(values))})'
 
     print('| Scene | Obstacles | Build µs | All pairs p50 / p99 µs | Box scan p50 / p99 µs | BVH p50 / p99 µs '
           '| Candidates to repay build |')
@@ -28,7 +30,7 @@ def summarize(rows):
             modes = {m: pick(scene, obstacles, m) for m in ('all_pairs', 'box_scan', 'bvh')}
             saved = median(r['mean_us'] for r in modes['box_scan']) - median(r['mean_us'] for r in modes['bvh'])
             build = median(r['build_us'] for r in modes['bvh'])
-            times = [f'{cell(g, "p50_us")} / {cell(g, "p99_us")}' for g in modes.values()]
+            times = [f'{cell(g, "p50_us")} / {short(median(r["p99_us"] for r in g))}' for g in modes.values()]
             print(f'| {scene} | {obstacles} | {cell(modes["bvh"], "build_us")} | ' + ' | '.join(times) +
                   f' | {"never" if saved <= 0 else round(build / saved) + 1} |')
 
@@ -41,7 +43,7 @@ def main():
     parser.add_argument('--runs', type=int, default=5)
     parser.add_argument('--candidates', type=int, default=1000)
     parser.add_argument('--obstacles', type=int, nargs='+', default=[100, 1000, 10000])
-    parser.add_argument('--wrap', default='', help='command prefix, for example a lock or taskset')
+    parser.add_argument('--append', action='store_true', help='add runs to an existing --output file')
     args = parser.parse_args()
     if args.summarize:
         with open(args.summarize, encoding='utf8') as file:
@@ -53,11 +55,16 @@ def main():
             cpu = next(line.split(':', 1)[1].strip() for line in file if line.startswith('model name'))
     except (OSError, StopIteration):
         pass
-    rows = [{'machine': cpu, 'platform': platform.platform(), 'runs': args.runs,
-             'compiler': subprocess.run(['c++', '--version'], capture_output=True, text=True).stdout.split('\n')[0]}]
-    for run in range(args.runs):
+    rows = []
+    if args.append:
+        with open(args.output, encoding='utf8') as file:
+            rows = [json.loads(line) for line in file]
+    first = 1 + max((r['run'] for r in rows if 'run' in r), default=-1)
+    rows.append({'machine': cpu, 'platform': platform.platform(), 'runs': args.runs,
+                 'compiler': subprocess.run(['c++', '--version'], capture_output=True, text=True).stdout.split('\n')[0]})
+    for run in range(first, first + args.runs):
         for obstacles in args.obstacles:
-            command = [*shlex.split(args.wrap), args.binary, 'perf', str(obstacles), '1', str(args.candidates)]
+            command = [args.binary, 'perf', str(obstacles), '1', str(args.candidates)]
             output = subprocess.run(command, capture_output=True, text=True, check=True).stdout
             rows += [{'run': run, **json.loads(line)} for line in output.splitlines()]
     if args.output:

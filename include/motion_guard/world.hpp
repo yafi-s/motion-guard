@@ -1,7 +1,5 @@
 #pragma once
-#include "geometry.hpp"
-#include <limits>
-#include <numeric>
+#include "bvh.hpp"
 #include <set>
 
 namespace motion_guard {
@@ -10,56 +8,9 @@ struct Audit {
     std::size_t narrow_checks{}, node_visits{};
 };
 class World {
-    struct Node {
-        Box box;
-        std::size_t begin, end;
-        int left = -1, right = -1;
-    };
     double horizon_;
     std::vector<Segment> obstacles_;
-    std::vector<std::size_t> order_;
-    std::vector<Node> nodes_;
-    int build(std::size_t begin, std::size_t end) {
-        Box box = bounds(obstacles_[order_[begin]]);
-        for (auto i = begin + 1; i < end; ++i)
-            box = unite(box, bounds(obstacles_[order_[i]]));
-        int index = static_cast<int>(nodes_.size());
-        nodes_.push_back({box, begin, end});
-        if (end - begin > 8) {
-            bool split_x = box.x1 - box.x0 >= box.y1 - box.y0;
-            auto mid = begin + (end - begin) / 2;
-            std::nth_element(order_.begin() + begin, order_.begin() + mid, order_.begin() + end,
-                             [&](auto a, auto b) {
-                                 const auto x = bounds(obstacles_[a]), y = bounds(obstacles_[b]);
-                                 auto ca = split_x ? x.x0 + x.x1 : x.y0 + x.y1,
-                                      cb = split_x ? y.x0 + y.x1 : y.y0 + y.y1;
-                                 return ca == cb ? a < b : ca < cb;
-                             });
-            int left = build(begin, mid), right = build(mid, end);
-            nodes_[index].left = left;
-            nodes_[index].right = right;
-        }
-        return index;
-    }
-    void visit(int index, const Segment &ego, const Box &query, double margin, Audit &out) const {
-        const auto &node = nodes_[index];
-        ++out.node_visits;
-        if (!node.box.overlaps(query))
-            return;
-        if (node.left >= 0) {
-            visit(node.left, ego, query, margin, out);
-            visit(node.right, ego, query, margin, out);
-            return;
-        }
-        for (auto i = node.begin; i < node.end; ++i) {
-            const auto &other = obstacles_[order_[i]];
-            if (!bounds(other).overlaps(query))
-                continue;
-            ++out.narrow_checks;
-            if (auto hit = contact(ego, other, margin))
-                out.contacts.push_back(*hit);
-        }
-    }
+    Bvh index_;
 
   public:
     World(double horizon, const std::vector<Track> &tracks) : horizon_(horizon) {
@@ -73,10 +24,11 @@ class World {
             auto seg = segments(t);
             obstacles_.insert(obstacles_.end(), seg.begin(), seg.end());
         }
-        order_.resize(obstacles_.size());
-        std::iota(order_.begin(), order_.end(), 0);
-        if (!order_.empty())
-            build(0, order_.size());
+        std::vector<Box> boxes;
+        boxes.reserve(obstacles_.size());
+        for (const auto &s : obstacles_)
+            boxes.push_back(bounds(s));
+        index_ = Bvh(std::move(boxes));
     }
     Audit audit(const Track &ego, double margin = 0, bool brute = false) const {
         validate(ego, horizon_);
@@ -84,14 +36,16 @@ class World {
             throw std::invalid_argument("invalid margin");
         Audit out;
         for (const auto &s : segments(ego)) {
+            auto check = [&](std::size_t i) {
+                ++out.narrow_checks;
+                if (auto hit = contact(s, obstacles_[i], margin))
+                    out.contacts.push_back(*hit);
+            };
             if (brute)
-                for (const auto &o : obstacles_) {
-                    ++out.narrow_checks;
-                    if (auto hit = contact(s, o, margin))
-                        out.contacts.push_back(*hit);
-                }
-            else if (!nodes_.empty())
-                visit(0, s, bounds(s, margin), margin, out);
+                for (std::size_t i = 0; i < obstacles_.size(); ++i)
+                    check(i);
+            else
+                index_.query(bounds(s, margin), out.node_visits, check);
         }
         std::sort(out.contacts.begin(), out.contacts.end(), [](const Contact &a, const Contact &b) {
             if (a.enter != b.enter)

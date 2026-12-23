@@ -2,8 +2,10 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <limits>
 #include <optional>
 #include <stdexcept>
+#include <utility>
 #include <vector>
 
 namespace motion_guard {
@@ -57,17 +59,18 @@ struct Box {
         return x0 <= b.x1 && b.x0 <= x1 && y0 <= b.y1 && b.y0 <= y1 && t0 <= b.t1 && b.t0 <= t1;
     }
 };
+// Widens a box by more than the narrow phase can round. Interpolating a center at
+// coordinate magnitude m costs a few ulps of m, so a one-ulp pad is not enough:
+// the index would drop touching pairs that the all-pairs scan reports.
+inline Box padded(Box b) {
+    const double scale = std::max({std::abs(b.x0), std::abs(b.x1), std::abs(b.y0), std::abs(b.y1)});
+    const double pad = 32 * std::numeric_limits<double>::epsilon() * scale;
+    return {b.x0 - pad, b.y0 - pad, b.x1 + pad, b.y1 + pad, b.t0, b.t1};
+}
 inline Box bounds(const Segment &s, double margin = 0) {
-    // Outward rounding protects broad-phase inclusiveness at touching boundaries.
     const double r = s.radius + margin;
-    auto down = [](double x) { return std::nextafter(x, -INFINITY); };
-    auto up = [](double x) { return std::nextafter(x, INFINITY); };
-    return {down(std::min(s.a.p.x, s.b.p.x) - r),
-            down(std::min(s.a.p.y, s.b.p.y) - r),
-            up(std::max(s.a.p.x, s.b.p.x) + r),
-            up(std::max(s.a.p.y, s.b.p.y) + r),
-            s.a.t,
-            s.b.t};
+    return padded({std::min(s.a.p.x, s.b.p.x) - r, std::min(s.a.p.y, s.b.p.y) - r,
+                   std::max(s.a.p.x, s.b.p.x) + r, std::max(s.a.p.y, s.b.p.y) + r, s.a.t, s.b.t});
 }
 inline Box unite(Box a, Box b) {
     return {std::min(a.x0, b.x0), std::min(a.y0, b.y0), std::max(a.x1, b.x1),
@@ -79,6 +82,25 @@ struct Contact {
     double enter, exit, closest_time, clearance;
     bool operator==(const Contact &) const = default;
 };
+// Unclipped times at which |p + v*t| <= radius, for v != 0. The discriminant is
+// written with the perpendicular miss distance |cross(p,v)|/|v|. The textbook form
+// dot(p,v)^2 - dot(v,v)*(dot(p,p) - r^2) cancels when |p| is much larger than r and
+// loses tangent contacts.
+inline std::optional<std::pair<long double, long double>>
+disc_interval(long double px, long double py, long double vx, long double vy, long double radius) {
+    const long double aa = vx * vx + vy * vy, bb = px * vx + py * vy;
+    const long double cross = px * vy - py * vx;
+    const long double discriminant = aa * radius * radius - cross * cross;
+    if (discriminant < 0)
+        return std::nullopt;
+    // Stable quadratic roots for aa*t*t + 2*bb*t + cc = 0.
+    const long double q = -bb - std::copysign(std::sqrt(discriminant), bb);
+    if (q == 0)
+        return std::pair{0.L, 0.L};
+    const long double distance = std::sqrt(px * px + py * py);
+    const long double cc = (distance - radius) * (distance + radius);
+    return std::minmax({q / aa, cc / q});
+}
 // Exact continuous-time solution for the piecewise-linear disc model, subject
 // to floating-point rounding. No sampling interval can tunnel through a contact.
 inline std::optional<Contact> contact(const Segment &a, const Segment &b, double margin = 0) {
@@ -92,8 +114,7 @@ inline std::optional<Contact> contact(const Segment &a, const Segment &b, double
     const long double vx = static_cast<long double>(av.x) - bv.x,
                       vy = static_cast<long double>(av.y) - bv.y;
     const long double radius = static_cast<long double>(a.radius) + b.radius + margin;
-    const long double aa = vx * vx + vy * vy, bb = px * vx + py * vy,
-                      cc = px * px + py * py - radius * radius;
+    const long double aa = vx * vx + vy * vy, bb = px * vx + py * vy;
     const long double duration = hi - lo;
     const long double closest = aa == 0 ? 0 : std::clamp(-bb / aa, 0.L, duration);
     const long double dx = px + vx * closest, dy = py + vy * closest;
@@ -101,26 +122,14 @@ inline std::optional<Contact> contact(const Segment &a, const Segment &b, double
         static_cast<double>(std::sqrt(dx * dx + dy * dy) - a.radius - b.radius);
     long double enter = 0, leave = duration;
     if (aa == 0) {
-        if (cc > 0)
+        if (std::sqrt(px * px + py * py) > radius)
             return std::nullopt;
     } else {
-        const long double discriminant = bb * bb - aa * cc;
-        if (discriminant < 0)
+        const auto roots = disc_interval(px, py, vx, vy, radius);
+        if (!roots)
             return std::nullopt;
-        const long double root = std::sqrt(discriminant);
-        // Stable quadratic roots for aa*t*t + 2*bb*t + cc = 0.
-        const long double q = -bb - std::copysign(root, bb);
-        long double first, second;
-        if (q == 0)
-            first = second = -bb / aa;
-        else {
-            first = q / aa;
-            second = cc / q;
-            if (first > second)
-                std::swap(first, second);
-        }
-        enter = std::max(0.L, first);
-        leave = std::min(duration, second);
+        enter = std::max(0.L, roots->first);
+        leave = std::min(duration, roots->second);
         if (enter > leave)
             return std::nullopt;
     }

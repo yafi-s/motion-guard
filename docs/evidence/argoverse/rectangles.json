@@ -1,0 +1,660 @@
+{
+ "command": "python evaluation/rectangles.py",
+ "license": "Derived from Argoverse 2, CC BY-NC-SA 4.0; see DATA_LICENSE.md",
+ "assumed_sizes_m": {
+  "vehicle": [
+   4.5,
+   1.9
+  ],
+  "bus": [
+   12.0,
+   2.6
+  ],
+  "pedestrian": [
+   0.6,
+   0.6
+  ],
+  "motorcyclist": [
+   2.2,
+   0.8
+  ],
+  "cyclist": [
+   1.8,
+   0.7
+  ],
+  "riderless_bicycle": [
+   1.8,
+   0.7
+  ],
+  "default": [
+   1.0,
+   1.0
+  ]
+ },
+ "margin_m": 0,
+ "total": {
+  "train": {
+   "tracks": 133,
+   "excluded_half_turn": 0,
+   "pairs": 885,
+   "rectangle_contacts": 1,
+   "unresolved": 0,
+   "disc_contacts": 38,
+   "disc_only": 37,
+   "rectangle_only": 0,
+   "witnessed_by_dense_sampling": 1,
+   "fixed_radius_disc_contacts": 28,
+   "fixed_radius_disc_misses": 0,
+   "missed_by_sampling": {
+    "1": 0,
+    "0.5": 0,
+    "0.1": 0
+   }
+  },
+  "val": {
+   "tracks": 193,
+   "excluded_half_turn": 0,
+   "pairs": 1907,
+   "rectangle_contacts": 6,
+   "unresolved": 0,
+   "disc_contacts": 68,
+   "disc_only": 62,
+   "rectangle_only": 0,
+   "witnessed_by_dense_sampling": 6,
+   "fixed_radius_disc_contacts": 29,
+   "fixed_radius_disc_misses": 3,
+   "missed_by_sampling": {
+    "1": 3,
+    "0.5": 0,
+    "0.1": 0
+   }
+  }
+ },
+ "slices": [
+  {
+   "scenario": "0000b0f9-99f9-4a1f-a231-5be9e4c523f7",
+   "split": "train",
+   "phase": "observed",
+   "tracks": 6,
+   "excluded": {
+    "missing_or_duplicate_frames": 24
+   },
+   "excluded_half_turn": 0,
+   "pairs": 15,
+   "rectangle_contacts": 0,
+   "unresolved": 0,
+   "disc_contacts": 3,
+   "disc_only": 3,
+   "rectangle_only": 0,
+   "missed_by_sampling": {
+    "1": 0,
+    "0.5": 0,
+    "0.1": 0
+   },
+   "witnessed_by_dense_sampling": 0,
+   "fixed_radius_disc_contacts": 3,
+   "fixed_radius_disc_misses": 0
+  },
+  {
+   "scenario": "0000b0f9-99f9-4a1f-a231-5be9e4c523f7",
+   "split": "train",
+   "phase": "future",
+   "tracks": 5,
+   "excluded": {
+    "missing_or_duplicate_frames": 43
+   },
+   "excluded_half_turn": 0,
+   "pairs": 10,
+   "rectangle_contacts": 0,
+   "unresolved": 0,
+   "disc_contacts": 0,
+   "disc_only": 0,
+   "rectangle_only": 0,
+   "missed_by_sampling": {
+    "1": 0,
+    "0.5": 0,
+    "0.1": 0
+   },
+   "witnessed_by_dense_sampling": 0,
+   "fixed_radius_disc_contacts": 0,
+   "fixed_radius_disc_misses": 0
+  },
+  {
+   "scenario": "0000b6ab-e100-4f6b-aee8-b520b57c0530",
+   "split": "train",
+   "phase": "observed",
+   "tracks": 8,
+   "excluded": {
+    "missing_or_duplicate_frames": 45
+   },
+   "excluded_half_turn": 0,
+   "pairs": 28,
+   "rectangle_contacts": 0,
+   "unresolved": 0,
+   "disc_contacts": 4,
+   "disc_only": 4,
+   "rectangle_only": 0,
+   "missed_by_sampling": {
+    "1": 0,
+    "0.5": 0,
+    "0.1": 0
+   },
+   "witnessed_by_dense_sampling": 0,
+   "fixed_radius_disc_contacts": 1,
+   "fixed_radius_disc_misses": 0
+  },
+  {
+   "scenario": "0000b6ab-e100-4f6b-aee8-b520b57c0530",
+   "split": "train",
+   "phase": "future",
+   "tracks": 7,
+   "excluded": {
+    "missing_or_duplicate_frames": 44
+   },
+   "excluded_half_turn": 0,
+   "pairs": 21,
+   "rectangle_contacts": 0,
+   "unresolved": 0,
+   "disc_contacts": 5,
+   "disc_only": 5,
+   "rectangle_only": 0,
+   "missed_by_sampling": {
+    "1": 0,
+    "0.5": 0,
+    "0.1": 0
+   },
+   "witnessed_by_dense_sampling": 0,
+   "fixed_radius_disc_contacts": 4,
+   "fixed_radius_disc_misses": 0
+  },
+  {
+   "scenario": "0001b567-b7ac-4a91-b4fe-6132e4b81884",
+   "split": "train",
+   "phase": "observed",
+   "tracks": 23,
+   "excluded": {
+    "missing_or_duplicate_frames": 26
+   },
+   "excluded_half_turn": 0,
+   "pairs": 253,
+   "rectangle_contacts": 0,
+   "unresolved": 0,
+   "disc_contacts": 4,
+   "disc_only": 4,
+   "rectangle_only": 0,
+   "missed_by_sampling": {
+    "1": 0,
+    "0.5": 0,
+    "0.1": 0
+   },
+   "witnessed_by_dense_sampling": 0,
+   "fixed_radius_disc_contacts": 2,
+   "fixed_radius_disc_misses": 0
+  },
+  {
+   "scenario": "0001b567-b7ac-4a91-b4fe-6132e4b81884",
+   "split": "train",
+   "phase": "future",
+   "tracks": 19,
+   "excluded": {
+    "missing_or_duplicate_frames": 57
+   },
+   "excluded_half_turn": 0,
+   "pairs": 171,
+   "rectangle_contacts": 0,
+   "unresolved": 0,
+   "disc_contacts": 5,
+   "disc_only": 5,
+   "rectangle_only": 0,
+   "missed_by_sampling": {
+    "1": 0,
+    "0.5": 0,
+    "0.1": 0
+   },
+   "witnessed_by_dense_sampling": 0,
+   "fixed_radius_disc_contacts": 2,
+   "fixed_radius_disc_misses": 0
+  },
+  {
+   "scenario": "0001f576-0552-49c9-9ce2-8c47411a088e",
+   "split": "train",
+   "phase": "observed",
+   "tracks": 7,
+   "excluded": {
+    "missing_or_duplicate_frames": 42
+   },
+   "excluded_half_turn": 0,
+   "pairs": 21,
+   "rectangle_contacts": 1,
+   "unresolved": 0,
+   "disc_contacts": 1,
+   "disc_only": 0,
+   "rectangle_only": 0,
+   "missed_by_sampling": {
+    "1": 0,
+    "0.5": 0,
+    "0.1": 0
+   },
+   "witnessed_by_dense_sampling": 1,
+   "fixed_radius_disc_contacts": 1,
+   "fixed_radius_disc_misses": 0
+  },
+  {
+   "scenario": "0001f576-0552-49c9-9ce2-8c47411a088e",
+   "split": "train",
+   "phase": "future",
+   "tracks": 13,
+   "excluded": {
+    "missing_or_duplicate_frames": 38
+   },
+   "excluded_half_turn": 0,
+   "pairs": 78,
+   "rectangle_contacts": 0,
+   "unresolved": 0,
+   "disc_contacts": 6,
+   "disc_only": 6,
+   "rectangle_only": 0,
+   "missed_by_sampling": {
+    "1": 0,
+    "0.5": 0,
+    "0.1": 0
+   },
+   "witnessed_by_dense_sampling": 0,
+   "fixed_radius_disc_contacts": 5,
+   "fixed_radius_disc_misses": 0
+  },
+  {
+   "scenario": "0001fe2b-a3c8-4cdf-a712-6b65a17ca316",
+   "split": "train",
+   "phase": "observed",
+   "tracks": 18,
+   "excluded": {
+    "missing_or_duplicate_frames": 33
+   },
+   "excluded_half_turn": 0,
+   "pairs": 153,
+   "rectangle_contacts": 0,
+   "unresolved": 0,
+   "disc_contacts": 1,
+   "disc_only": 1,
+   "rectangle_only": 0,
+   "missed_by_sampling": {
+    "1": 0,
+    "0.5": 0,
+    "0.1": 0
+   },
+   "witnessed_by_dense_sampling": 0,
+   "fixed_radius_disc_contacts": 1,
+   "fixed_radius_disc_misses": 0
+  },
+  {
+   "scenario": "0001fe2b-a3c8-4cdf-a712-6b65a17ca316",
+   "split": "train",
+   "phase": "future",
+   "tracks": 12,
+   "excluded": {
+    "missing_or_duplicate_frames": 53
+   },
+   "excluded_half_turn": 0,
+   "pairs": 66,
+   "rectangle_contacts": 0,
+   "unresolved": 0,
+   "disc_contacts": 2,
+   "disc_only": 2,
+   "rectangle_only": 0,
+   "missed_by_sampling": {
+    "1": 0,
+    "0.5": 0,
+    "0.1": 0
+   },
+   "witnessed_by_dense_sampling": 0,
+   "fixed_radius_disc_contacts": 2,
+   "fixed_radius_disc_misses": 0
+  },
+  {
+   "scenario": "0002cd4c-d011-4f89-84e4-5a042007f034",
+   "split": "train",
+   "phase": "observed",
+   "tracks": 12,
+   "excluded": {
+    "missing_or_duplicate_frames": 20
+   },
+   "excluded_half_turn": 0,
+   "pairs": 66,
+   "rectangle_contacts": 0,
+   "unresolved": 0,
+   "disc_contacts": 7,
+   "disc_only": 7,
+   "rectangle_only": 0,
+   "missed_by_sampling": {
+    "1": 0,
+    "0.5": 0,
+    "0.1": 0
+   },
+   "witnessed_by_dense_sampling": 0,
+   "fixed_radius_disc_contacts": 7,
+   "fixed_radius_disc_misses": 0
+  },
+  {
+   "scenario": "0002cd4c-d011-4f89-84e4-5a042007f034",
+   "split": "train",
+   "phase": "future",
+   "tracks": 3,
+   "excluded": {
+    "missing_or_duplicate_frames": 41
+   },
+   "excluded_half_turn": 0,
+   "pairs": 3,
+   "rectangle_contacts": 0,
+   "unresolved": 0,
+   "disc_contacts": 0,
+   "disc_only": 0,
+   "rectangle_only": 0,
+   "missed_by_sampling": {
+    "1": 0,
+    "0.5": 0,
+    "0.1": 0
+   },
+   "witnessed_by_dense_sampling": 0,
+   "fixed_radius_disc_contacts": 0,
+   "fixed_radius_disc_misses": 0
+  },
+  {
+   "scenario": "00010486-9a07-48ae-b493-cf4545855937",
+   "split": "val",
+   "phase": "observed",
+   "tracks": 9,
+   "excluded": {
+    "missing_or_duplicate_frames": 35
+   },
+   "excluded_half_turn": 0,
+   "pairs": 36,
+   "rectangle_contacts": 0,
+   "unresolved": 0,
+   "disc_contacts": 1,
+   "disc_only": 1,
+   "rectangle_only": 0,
+   "missed_by_sampling": {
+    "1": 0,
+    "0.5": 0,
+    "0.1": 0
+   },
+   "witnessed_by_dense_sampling": 0,
+   "fixed_radius_disc_contacts": 0,
+   "fixed_radius_disc_misses": 0
+  },
+  {
+   "scenario": "00010486-9a07-48ae-b493-cf4545855937",
+   "split": "val",
+   "phase": "future",
+   "tracks": 13,
+   "excluded": {
+    "missing_or_duplicate_frames": 46
+   },
+   "excluded_half_turn": 0,
+   "pairs": 78,
+   "rectangle_contacts": 1,
+   "unresolved": 0,
+   "disc_contacts": 2,
+   "disc_only": 1,
+   "rectangle_only": 0,
+   "missed_by_sampling": {
+    "1": 0,
+    "0.5": 0,
+    "0.1": 0
+   },
+   "witnessed_by_dense_sampling": 1,
+   "fixed_radius_disc_contacts": 1,
+   "fixed_radius_disc_misses": 0
+  },
+  {
+   "scenario": "00062a32-8d6d-4449-9948-6fedac67bfcd",
+   "split": "val",
+   "phase": "observed",
+   "tracks": 22,
+   "excluded": {
+    "missing_or_duplicate_frames": 48
+   },
+   "excluded_half_turn": 0,
+   "pairs": 231,
+   "rectangle_contacts": 0,
+   "unresolved": 0,
+   "disc_contacts": 12,
+   "disc_only": 12,
+   "rectangle_only": 0,
+   "missed_by_sampling": {
+    "1": 0,
+    "0.5": 0,
+    "0.1": 0
+   },
+   "witnessed_by_dense_sampling": 0,
+   "fixed_radius_disc_contacts": 3,
+   "fixed_radius_disc_misses": 0
+  },
+  {
+   "scenario": "00062a32-8d6d-4449-9948-6fedac67bfcd",
+   "split": "val",
+   "phase": "future",
+   "tracks": 30,
+   "excluded": {
+    "missing_or_duplicate_frames": 48
+   },
+   "excluded_half_turn": 0,
+   "pairs": 435,
+   "rectangle_contacts": 2,
+   "unresolved": 0,
+   "disc_contacts": 20,
+   "disc_only": 18,
+   "rectangle_only": 0,
+   "missed_by_sampling": {
+    "1": 2,
+    "0.5": 0,
+    "0.1": 0
+   },
+   "witnessed_by_dense_sampling": 2,
+   "fixed_radius_disc_contacts": 7,
+   "fixed_radius_disc_misses": 1
+  },
+  {
+   "scenario": "0006ca28-fcbb-4ae2-9d9e-951fa3b41c1c",
+   "split": "val",
+   "phase": "observed",
+   "tracks": 3,
+   "excluded": {
+    "missing_or_duplicate_frames": 11
+   },
+   "excluded_half_turn": 0,
+   "pairs": 3,
+   "rectangle_contacts": 0,
+   "unresolved": 0,
+   "disc_contacts": 0,
+   "disc_only": 0,
+   "rectangle_only": 0,
+   "missed_by_sampling": {
+    "1": 0,
+    "0.5": 0,
+    "0.1": 0
+   },
+   "witnessed_by_dense_sampling": 0,
+   "fixed_radius_disc_contacts": 0,
+   "fixed_radius_disc_misses": 0
+  },
+  {
+   "scenario": "0006ca28-fcbb-4ae2-9d9e-951fa3b41c1c",
+   "split": "val",
+   "phase": "future",
+   "tracks": 3,
+   "excluded": {
+    "missing_or_duplicate_frames": 21
+   },
+   "excluded_half_turn": 0,
+   "pairs": 3,
+   "rectangle_contacts": 0,
+   "unresolved": 0,
+   "disc_contacts": 0,
+   "disc_only": 0,
+   "rectangle_only": 0,
+   "missed_by_sampling": {
+    "1": 0,
+    "0.5": 0,
+    "0.1": 0
+   },
+   "witnessed_by_dense_sampling": 0,
+   "fixed_radius_disc_contacts": 0,
+   "fixed_radius_disc_misses": 0
+  },
+  {
+   "scenario": "0007df76-c9a2-47aa-83bf-3b2b414109c9",
+   "split": "val",
+   "phase": "observed",
+   "tracks": 18,
+   "excluded": {
+    "missing_or_duplicate_frames": 54
+   },
+   "excluded_half_turn": 0,
+   "pairs": 153,
+   "rectangle_contacts": 0,
+   "unresolved": 0,
+   "disc_contacts": 5,
+   "disc_only": 5,
+   "rectangle_only": 0,
+   "missed_by_sampling": {
+    "1": 0,
+    "0.5": 0,
+    "0.1": 0
+   },
+   "witnessed_by_dense_sampling": 0,
+   "fixed_radius_disc_contacts": 3,
+   "fixed_radius_disc_misses": 0
+  },
+  {
+   "scenario": "0007df76-c9a2-47aa-83bf-3b2b414109c9",
+   "split": "val",
+   "phase": "future",
+   "tracks": 23,
+   "excluded": {
+    "missing_or_duplicate_frames": 58
+   },
+   "excluded_half_turn": 0,
+   "pairs": 253,
+   "rectangle_contacts": 0,
+   "unresolved": 0,
+   "disc_contacts": 12,
+   "disc_only": 12,
+   "rectangle_only": 0,
+   "missed_by_sampling": {
+    "1": 0,
+    "0.5": 0,
+    "0.1": 0
+   },
+   "witnessed_by_dense_sampling": 0,
+   "fixed_radius_disc_contacts": 3,
+   "fixed_radius_disc_misses": 0
+  },
+  {
+   "scenario": "0015197d-b916-43b6-bcaa-8a7d90d7b87d",
+   "split": "val",
+   "phase": "observed",
+   "tracks": 10,
+   "excluded": {
+    "missing_or_duplicate_frames": 35
+   },
+   "excluded_half_turn": 0,
+   "pairs": 45,
+   "rectangle_contacts": 0,
+   "unresolved": 0,
+   "disc_contacts": 5,
+   "disc_only": 5,
+   "rectangle_only": 0,
+   "missed_by_sampling": {
+    "1": 0,
+    "0.5": 0,
+    "0.1": 0
+   },
+   "witnessed_by_dense_sampling": 0,
+   "fixed_radius_disc_contacts": 5,
+   "fixed_radius_disc_misses": 0
+  },
+  {
+   "scenario": "0015197d-b916-43b6-bcaa-8a7d90d7b87d",
+   "split": "val",
+   "phase": "future",
+   "tracks": 12,
+   "excluded": {
+    "missing_or_duplicate_frames": 41
+   },
+   "excluded_half_turn": 0,
+   "pairs": 66,
+   "rectangle_contacts": 0,
+   "unresolved": 0,
+   "disc_contacts": 2,
+   "disc_only": 2,
+   "rectangle_only": 0,
+   "missed_by_sampling": {
+    "1": 0,
+    "0.5": 0,
+    "0.1": 0
+   },
+   "witnessed_by_dense_sampling": 0,
+   "fixed_radius_disc_contacts": 1,
+   "fixed_radius_disc_misses": 0
+  },
+  {
+   "scenario": "00170a57-eb8a-4947-8b7d-7b12af7af2db",
+   "split": "val",
+   "phase": "observed",
+   "tracks": 23,
+   "excluded": {
+    "missing_or_duplicate_frames": 24
+   },
+   "excluded_half_turn": 0,
+   "pairs": 253,
+   "rectangle_contacts": 1,
+   "unresolved": 0,
+   "disc_contacts": 2,
+   "disc_only": 1,
+   "rectangle_only": 0,
+   "missed_by_sampling": {
+    "1": 0,
+    "0.5": 0,
+    "0.1": 0
+   },
+   "witnessed_by_dense_sampling": 1,
+   "fixed_radius_disc_contacts": 1,
+   "fixed_radius_disc_misses": 1
+  },
+  {
+   "scenario": "00170a57-eb8a-4947-8b7d-7b12af7af2db",
+   "split": "val",
+   "phase": "future",
+   "tracks": 27,
+   "excluded": {
+    "missing_or_duplicate_frames": 26
+   },
+   "excluded_half_turn": 0,
+   "pairs": 351,
+   "rectangle_contacts": 2,
+   "unresolved": 0,
+   "disc_contacts": 7,
+   "disc_only": 5,
+   "rectangle_only": 0,
+   "missed_by_sampling": {
+    "1": 1,
+    "0.5": 0,
+    "0.1": 0
+   },
+   "witnessed_by_dense_sampling": 2,
+   "fixed_radius_disc_contacts": 5,
+   "fixed_radius_disc_misses": 1
+  }
+ ],
+ "source_sha256": {
+  "evaluation/rectangles.py": "cd0fa46daaa5208f4739f5ec84c0527b5ef5c0dc3202615e56f5caa404ed5684",
+  "evaluation/scenarios.py": "e3c16104637938b4284826961c7de127b6029069acf77cb3e0c9f441083bdeb4",
+  "src/rect_experiment.cpp": "d5a236336dc81c475390c21bc6a35e9b636f021afbe3d57875bcbd68de7b3c5a",
+  "include/motion_guard/bvh.hpp": "106c163f9a3947a958a33653ba848287dc55e1fbed26ca4caaa5c5fb4d45018c",
+  "include/motion_guard/geometry.hpp": "fa33644a80aa982e14e76dc05d056e9c60c39d194e77b744952b35e689b59248",
+  "include/motion_guard/rect.hpp": "5f3a43cf9c9c16200f5575c12794f7730021ba62d44b8787bfcee3f342a2eb87",
+  "include/motion_guard/world.hpp": "355f8378a2df48e9377ecb2d2854351d6ed83ea84d03fd27ecde81ea967da633"
+ }
+}

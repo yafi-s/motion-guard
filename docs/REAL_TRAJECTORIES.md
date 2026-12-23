@@ -25,8 +25,9 @@ parquet files are available in this isolated checkout's `data/` directory but
 excluded from Git. Their exact public URLs, sizes, modification times, and SHA-256
 hashes are in `docs/evidence/argoverse/manifest.json`; fetching those 12 URLs
 reconstructs this subset without an account. Total data size is under 3 MB.
-The added CI evaluator step uses synthetic fixtures only; hosted CI and Linux
-sanitizers have not been executed for this unpushed upgrade.
+The CI evaluator step uses synthetic fixtures only and downloads no data. The
+manifest's source hashes describe the code at commit `dff5712`, which produced this
+evidence; the headers have changed since.
 
 Every trial compares BVH output to the same implementation's brute-force audit,
 including exact contact intervals and segment identities. A separate NumPy
@@ -42,12 +43,37 @@ At zero added margin, the six validation scenarios produce 12 phase slices and
 193 actor queries. Both C++ paths and the independent evaluator agree on 29
 contacting actor pairs under the chosen disc model. The 1 s sampled baseline
 misses five of these; the 0.1 s sampled baseline misses none in this subset. The
-BVH performs 8,786 narrow checks versus 11,719,174 brute-force checks. Counts are
+BVH performs 8,786 narrow checks. The recorded brute-force count, 11,719,174, is a
+weak baseline: it includes every pair of segments, and 98% of those never coexist in
+time. Only 210,606 pairs overlap in time, which is the fair comparison. Counts are
 from one repetition, not multiplied by timing repetitions. The raw JSONL retains
 per-track counts, phase, actor type, exclusions, density, speed, and timings.
 Actor-pair counts are per phase slice; a pair present in both observed and future
 phases can contribute twice to the aggregate.
 Missed-pair replays contain source actor IDs, interval points, radii, and margins.
+
+## Rectangles versus discs
+
+`python evaluation/rectangles.py` reruns the same 12 files, slices and exclusions
+with the recorded heading and assumed footprints (vehicle 4.5 × 1.9 m, bus
+12 × 2.6 m, pedestrian 0.6 × 0.6 m; the dataset has no dimensions). Zero margin,
+2,792 actor pairs:
+
+| Split | Rectangle contacts | Fixed-radius disc contacts (above) | False / missed by it | Enclosing-disc contacts | False |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Train | 1 | 28 | 27 / 0 | 38 | 37 |
+| Validation | 6 | 29 | 26 / 3 | 68 | 62 |
+
+Most of the disc contacts reported above are therefore artifacts of the disc, and
+the 2 m vehicle radius is not even conservative: it is shorter than the car's
+2.44 m half-diagonal and missed three of the six rectangle contacts. A dense
+separating-axis test in NumPy, sharing no code with the C++ checker, found the same
+seven contacts and no others. 1 s sampling missed three of the six in validation;
+0.5 s and 0.1 s sampling missed none. Seven contacts in 12 scenarios are too few for
+a rate, and overlaps between recorded tracks at assumed sizes are not crashes.
+Raw: [rectangles.json](evidence/argoverse/rectangles.json).
+
+## Scope
 
 Radii are fixed approximations (for example 2 m for a vehicle, 0.4 m for a
 pedestrian), not fitted or labeled physical dimensions. Recorded centroids are

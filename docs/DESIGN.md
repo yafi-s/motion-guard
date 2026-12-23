@@ -8,7 +8,11 @@ roots, and segments without temporal overlap. The closest-time clearance is
 computed separately; the contact threshold may include a user margin while the
 reported clearance excludes that margin.
 
-The quadratic uses a stable root pair (`q/a`, `c/q`) to reduce cancellation.
+The quadratic uses a stable root pair (`q/a`, `c/q`) to reduce cancellation, and
+takes its discriminant as `dot(v,v)*r² - cross(p,v)²`. The textbook form subtracts
+terms of size `|p|²|v|²`, which lost tangent contacts when the approach distance was
+much larger than the radii (gaps of 0.2 mm were misjudged from 900 km away where
+`long double` is 64-bit).
 Arithmetic uses `long double` after interpolating overlap endpoints; on Apple
 arm64 this may have the same precision as double. Near-boundary numerical errors
 remain possible. Low-level `Segment` helpers assume validated, positive-duration
@@ -17,8 +21,11 @@ segments. The `World` interface validates user tracks and margins before use.
 The broad phase expands each obstacle segment's endpoint bounds by its radius.
 Candidate bounds add its radius and the chosen margin. For affine motion, a center
 stays inside its endpoint box, so disjoint inflated boxes cannot intersect under
-the model. Time bounds are also inclusive. Bounds round outward with `nextafter`;
-this is a floating-point precaution, not a formal proof over all rounding paths.
+the model. Time bounds are also inclusive. Boxes are then widened by 32 epsilon of
+their largest coordinate, because interpolating a center rounds at the scale of the
+segment's far end. The earlier one-ulp pad was too small: at coordinates of 10⁵–10⁶ m
+the index dropped touching pairs that the all-pairs scan reported. This is a
+floating-point precaution, not a formal proof over all rounding paths.
 
 The BVH stores segment indices, splits by the widest spatial axis, and bounds both
 children. Temporal spans prune queries even when spatial envelopes overlap. The

@@ -24,6 +24,10 @@ jobs:
       - run: make all test
       - run: ./build/experiment --audit examples/obstacles.csv examples/candidates.csv
       - run: ./build/experiment
+      - run: ./build/rect_experiment accuracy
+      - run: python scripts/bench_rect.py --runs 1 --candidates 100 --obstacles 100 1000
+      - run: make double
+      - run: make mutation
       - run: make sanitize
       - name: Qualify retrospective evaluator without downloading data
         run: |

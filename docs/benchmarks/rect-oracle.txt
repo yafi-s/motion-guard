@@ -1,0 +1,9 @@
+far-from-origin: 6711 queries, 3289 contact, 3422 clear, 0 unresolved, mean steps 13.7912, max 2043
+generic: 6738 queries, 3261 contact, 3477 clear, 0 unresolved, mean steps 14.3644, max 2697
+lanes: 7149 queries, 2843 contact, 4306 clear, 0 unresolved, mean steps 3.45839, max 329
+microsecond: 6731 queries, 3267 contact, 3464 clear, 0 unresolved, mean steps 12.3274, max 1212
+slivers: 6079 queries, 3932 contact, 2147 clear, 11 unresolved, mean steps 50.204, max 4096
+spinning: 6693 queries, 3309 contact, 3384 clear, 4 unresolved, mean steps 52.3398, max 4096
+wrapped: 6757 queries, 3242 contact, 3515 clear, 0 unresolved, mean steps 14.6685, max 3176
+zero-relative: 7127 queries, 2873 contact, 4254 clear, 0 unresolved, mean steps 16.5858, max 2018
+PASS: 20000 oracle pairs, 53985 queries (26016 contact, 27969 clear, 14049 of those within 2x tolerance), 0 false negatives; search parity on 49685 contacts; 13246 of 40000 hostile inputs accepted and consistent

@@ -21,8 +21,54 @@ template <class F> void rejects(F f) {
     }
     CHECK(bad);
 }
+// A disc of combined radius R passing a fixed disc at perpendicular distance h
+// touches it iff h <= R. The approach distance used to leak into the answer.
+void tangents_seen_from_far_away() {
+    std::mt19937_64 rng(3);
+    auto unit = [&] { return static_cast<double>(rng() >> 11) * 0x1p-53; };
+    for (double far : {1e2, 1e4, 9e5})
+        for (double radius : {2e-3, .2, 2., 10.})
+            for (int i = 0; i < 5000; ++i) {
+                const double miss = radius * (1 + (unit() - .5) * 2e-3), gap = miss - radius;
+                const auto ego =
+                    segments(line(1, {-far, miss}, {1 + unit() * far, miss}, radius / 2))[0];
+                const auto fixed = segments(line(2, {0, 0}, {0, 0}, radius / 2))[0];
+                if (std::abs(gap) > 1e-8)
+                    CHECK(contact(ego, fixed).has_value() == (gap < 0));
+            }
+}
+// Touching pairs at large coordinates: the index must not drop what the scan reports.
+void index_keeps_touching_pairs() {
+    std::mt19937_64 rng(1);
+    auto between = [&](double lo, double hi) {
+        return lo + (hi - lo) * static_cast<double>(rng() >> 11) * 0x1p-53;
+    };
+    std::size_t touching = 0;
+    for (int i = 0; i < 200000; ++i) {
+        const double r = between(.1, 3), q = between(.1, 3), margin = i % 3 ? between(0, 1) : 0;
+        // Half the cases start far from a contact near the origin: interpolation then
+        // rounds at the scale of the start, not of the contact.
+        const double x = i % 2 ? between(-9e5, 9e5) : between(0, 4e4), y = between(-9e5, 9e5);
+        // Within two ulps of exact contact, on either side.
+        double wall = static_cast<double>(static_cast<long double>(r) + q + margin + x);
+        const double side = rng() % 2 ? INFINITY : -INFINITY;
+        for (auto n = rng() % 3; n; --n)
+            wall = std::nextafter(wall, side);
+        const World world(1, {line(2, {wall, y}, {wall, y}, q)});
+        const double from = x - between(0, 1) * (i % 2 ? 1 : 9e4);
+        auto ego = line(1, {from, y}, {x, y}, r);
+        if (rng() % 2)
+            std::swap(ego.samples[0].p, ego.samples[1].p);
+        const auto slow = world.audit(ego, margin, true);
+        CHECK(world.audit(ego, margin).contacts == slow.contacts);
+        touching += slow.contacts.size();
+    }
+    CHECK(touching > 1000);
+}
 int main() {
     try {
+        tangents_seen_from_far_away();
+        index_keeps_touching_pairs();
         auto a = segments(line(1, {-10, 0}, {10, 0}))[0], b = segments(line(2, {0, 0}, {0, 0}))[0];
         auto hit = contact(a, b);
         CHECK(hit);
